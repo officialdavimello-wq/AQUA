@@ -15,3 +15,10 @@
 .like-button{display:inline-flex;align-items:center;gap:7px;border:1px solid #315d75;background:#09273a;color:#9ec8d6;padding:7px 10px;font-size:10px}.like-button:disabled{opacity:.55;cursor:not-allowed}.like-button.liked{color:#ff8296;border-color:#a64e65;background:#351d2b}
 
 .profile-avatar{overflow:hidden;display:grid;place-items:center}.profile-avatar img{width:100%;height:100%;object-fit:cover}.profile-panel textarea{width:100%;min-height:90px;background:#08263a;color:#e4f8ff;border:1px solid #34758c;padding:10px;font:inherit}
+
+/* Real-time low-poly fish renderer */
+.fish-sprite.has-species-sprite{background:transparent!important;overflow:visible!important;filter:drop-shadow(0 5px 5px rgba(0,12,22,.35))!important}
+.fish3d-view{width:100%;height:100%;min-width:1px;min-height:1px;position:relative;pointer-events:none}
+.fish3d-view canvas{display:block;width:100%;height:100%;outline:0}
+.fish-card-art .fish-sprite{width:100%!important;height:100%!important;min-height:105px}
+.tank-glass .fish-position .fish-sprite{width:clamp(78px,11vw,150px)!important;height:clamp(58px,9vw,115px)!important}
