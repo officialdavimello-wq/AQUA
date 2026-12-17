@@ -22,3 +22,25 @@
 .fish3d-view canvas{display:block;width:100%;height:100%;outline:0}
 .fish-card-art .fish-sprite{width:100%!important;height:100%!important;min-height:105px}
 .tank-glass .fish-position .fish-sprite{width:clamp(78px,11vw,150px)!important;height:clamp(58px,9vw,115px)!important}
+
+/* Collector-grade 3D aquarium presentation */
+.aquarium3d-shell{position:relative;width:100%;height:clamp(410px,54vw,650px);overflow:hidden;border:1px solid #3c8ca5;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#17617b,#061d31 72%);box-shadow:inset 0 0 0 5px rgba(155,228,241,.09),0 14px 35px rgba(0,0,0,.3)}
+.aquarium3d-viewport{position:absolute;inset:0;touch-action:pan-y}
+.aquarium3d-viewport canvas{display:block;width:100%;height:100%}
+.aquarium3d-hud{position:absolute;left:14px;right:14px;bottom:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;background:rgba(3,19,32,.78);border:1px solid rgba(133,221,237,.28);backdrop-filter:blur(9px);color:#d9f6ff}
+.aquarium3d-hud>span{font-size:9px;letter-spacing:1.4px;font-weight:900;color:#a9eaf4}
+.aquarium3d-hud>span i{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#65e0a2;box-shadow:0 0 10px #65e0a2}
+.aquarium3d-hud small{font-size:10px;color:#8db8c9;margin-right:auto}
+.aquarium3d-hud button{border:1px solid #477d91;background:#0c3449;color:#c7eff8;padding:7px 10px;font-size:10px}
+.collection-balance{margin:2px 0 10px;color:#91b9c9;font-size:11px}.collection-balance b{color:#f1ca78}.collection-balance span{padding:0 6px;color:#416c80}
+.modal-fish-row{min-height:68px;border-radius:4px;transition:background .15s,border-color .15s}.modal-fish-row:hover{background:#0b2b40;border-color:#4c879c}
+.modal-fish-row .fish-sprite{flex:0 0 82px;width:82px!important;height:58px!important;min-height:58px!important;overflow:visible!important}
+.modal-fish-row .fish3d-view{width:82px;height:58px}
+.modal-fish-row .primary-button{min-width:90px}
+.fish-card-art .fish-sprite{width:100%!important;height:100%!important;min-height:112px!important}
+.fish-card-art .fish3d-view{min-height:112px}
+.selected-fish-preview .fish-sprite{width:100%!important;height:100%!important}
+.selected-fish-preview .fish3d-view{min-height:65px}
+.fish-sprite.has-species-sprite{filter:none!important}
+.fish3d-view canvas{pointer-events:none}
+@media(max-width:700px){.aquarium3d-shell{height:430px;border-width:1px}.aquarium3d-hud{left:8px;right:8px;bottom:8px;gap:7px;padding:8px}.aquarium3d-hud small{width:100%;order:3}.aquarium3d-hud button{margin-left:auto}.modal-fish-row{gap:7px;padding:6px}.modal-fish-row .fish-sprite{flex-basis:70px;width:70px!important}.modal-fish-row .fish3d-view{width:70px}.modal-fish-row>div{min-width:0}.modal-fish-row b{font-size:11px}}
