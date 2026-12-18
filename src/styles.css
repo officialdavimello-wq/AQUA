@@ -53,3 +53,5 @@
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #8bd6df;outline-offset:3px}
 button:disabled{cursor:not-allowed;opacity:.55}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.auth-tabs button{border:1px solid #285064;background:#082d40;color:#9fc4d1;border-radius:8px;padding:11px;font:inherit;font-weight:700}.auth-tabs button.active{background:#14536a;border-color:#62c7d7;color:#e8fbff}
