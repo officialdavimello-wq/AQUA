@@ -13,11 +13,11 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
   const scene=new THREE.Scene();scene.background=new THREE.Color('#06314b');scene.fog=new THREE.FogExp2('#15506a',0.012);
   const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,5.3,9);
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{return;}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;el.appendChild(renderer.domElement);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;el.appendChild(renderer.domElement);
   const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=5;controls.maxDistance=17;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,1.7,0);
   scene.add(new THREE.HemisphereLight(0x9deaff,0x253a31,2.1));
-  const sun=new THREE.DirectionalLight(0xffe5b4,2.8);sun.position.set(-5,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-  const aqua=new THREE.PointLight(0x32bce7,22,15);aqua.position.set(3,5,-3);scene.add(aqua);
+  const sun=new THREE.DirectionalLight(0xffe5b4,2.8);sun.position.set(-5,9,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-8;sun.shadow.camera.right=8;sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;sun.shadow.bias=-.00018;sun.shadow.radius=5;scene.add(sun);
+  const aqua=new THREE.PointLight(0x32bce7,28,17);aqua.position.set(3,5,-3);scene.add(aqua);const fill=new THREE.DirectionalLight(0x55bfe0,.75);fill.position.set(5,3,-6);scene.add(fill);
   const tank=new THREE.Group();scene.add(tank);
   const glass=new THREE.MeshPhysicalMaterial({color:'#79d9ed',transparent:true,opacity:.075,roughness:.1,metalness:.05,side:THREE.DoubleSide,depthWrite:false});
   const edge=new THREE.LineBasicMaterial({color:'#a4edfa',transparent:true,opacity:.52});
@@ -33,14 +33,16 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
   const plants=[];const stemMat=new THREE.MeshStandardMaterial({color:'#347d55',roughness:1,flatShading:true});
   const leafMats=[0x43a96b,0x67bd75,0x2f875c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true,side:THREE.DoubleSide}));
   const addPlant=(x,z,height,seed)=>{
-   const root=new THREE.Group();root.position.set(x,.02,z);tank.add(root);
-   const joints=[];let parent=root;const count=5;
+   const root=new THREE.Group();root.position.set(x,.005,z);tank.add(root);
+   const joints=[];let parent=root;const count=6,segment=height/count;
    for(let j=0;j<count;j++){
-    const pivot=new THREE.Group();pivot.position.y=height/count;parent.add(pivot);
-    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025-j*.002,.035-j*.002,height/count*1.18,5),stemMat);stem.position.y=height/count*.5;stem.castShadow=true;pivot.add(stem);
+    const pivot=new THREE.Group();pivot.position.y=j===0?0:segment;parent.add(pivot);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.027,segment*1.04,5),stemMat);stem.position.y=segment*.5;stem.castShadow=true;pivot.add(stem);
     for(let side of [-1,1]){
-     const leaf=new THREE.Mesh(new THREE.ConeGeometry(.12-j*.009,height/count*.85,5),leafMats[(seed+j+(side>0?1:0))%3]);
-     leaf.position.set(side*(.12+j*.015),height/count*.55,0);leaf.rotation.z=side<0?-.72:.72;leaf.rotation.x=side*.18;leaf.castShadow=true;pivot.add(leaf);
+     const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,7,5),leafMats[(seed+j+(side>0?1:0))%3]);
+     leaf.scale.set(.055,segment*(.42+(j%2)*.08),.018);
+     leaf.position.set(side*(.075+j*.012),segment*.58,0);
+     leaf.rotation.z=side<0?-.62:.62;leaf.rotation.x=side*.22;leaf.castShadow=true;pivot.add(leaf);
     }
     joints.push({pivot,angle:0,velocity:0,rest:0,seed:seed+j});parent=pivot;
    }
@@ -80,7 +82,7 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
    const angle=index*2.399,rad=1.15+(index%4)*.62;
    const start=v(Math.cos(angle)*rad,1.05+(index%5)*.58,Math.sin(angle)*rad);
    group.position.copy(start);
-   fishActors.push({group,bodyRig,tailPivot,pectorals,index,id,phase:index*1.71,radius:.31*scale,position:start.clone(),velocity:v(0,0,0),target:null,targetAt:0,speed:.65+(index%5)*.09,turn:0,restUntil:0,seed:index});
+   fishActors.push({group,bodyRig,tailPivot,pectorals,index,id,phase:index*1.71,radius:.31*scale,position:start.clone(),velocity:v(0,0,0),target:null,targetAt:0,speed:1.05+(index%5)*.16,turn:0,restUntil:0,seed:index});
   };
   fish.slice(0,22).forEach(makeFish);
   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};observer=new ResizeObserver(resize);observer.observe(el);resize();
@@ -90,7 +92,7 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
     const p=f.position;
     if(!f.target||t>f.targetAt||p.distanceTo(f.target)<.48){
      const a=t*.17+f.phase;f.target=v(Math.sin(a)*4.25+Math.sin(t*.071+f.phase*2)*.35,.85+(Math.sin(t*.23+f.phase)+1)*1.55,Math.cos(t*.13+f.phase)*2.35);
-     f.target.x=clamp(f.target.x,-4.55,4.55);f.target.z=clamp(f.target.z,-2.55,2.55);f.targetAt=t+5.5+(i%6)*1.35;
+     f.target.x=clamp(f.target.x,-4.55,4.55);f.target.z=clamp(f.target.z,-2.55,2.55);f.targetAt=t+7.5+(i%6)*1.6;
      if(i%9===4&&Math.random()<.28)f.restUntil=t+1.4;
     }
     desired.copy(f.target).sub(p);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.speed);
@@ -103,18 +105,18 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
     const margin=f.radius+.12;const bound=(value,limit,axis)=>{if(value>limit-margin)avoid[axis]-=(value-(limit-margin))*3.2;if(value< -limit+margin)avoid[axis]+=(-limit+margin-value)*3.2;};
     bound(p.x,5.75,'x');bound(p.z,3.25,'z');if(p.y<.43)avoid.y+=(.43-p.y)*5;if(p.y>5.02)avoid.y-=(p.y-5.02)*5;
     desired.add(avoid);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.restUntil>t?0:(f.algaeRest?f.speed*.38:f.speed));
-    const response=1-Math.exp(-2.3*dt);f.velocity.lerp(desired,response);p.addScaledVector(f.velocity,dt);
+    const response=1-Math.exp(-1.75*dt);f.velocity.lerp(desired,response);p.addScaledVector(f.velocity,dt);
     p.x=clamp(p.x,-5.62,5.62);p.z=clamp(p.z,-3.12,3.12);p.y=clamp(p.y,.38,5.05);
     forward.copy(f.velocity);if(forward.lengthSq()>.0005){forward.normalize();const yaw=Math.atan2(-forward.z,forward.x);f.group.rotation.y=THREE.MathUtils.damp(f.group.rotation.y,yaw,4.5,dt);const bank=clamp(-f.velocity.x*.16,-.32,.32);f.group.rotation.z=THREE.MathUtils.damp(f.group.rotation.z,bank,3.2,dt);}
-    const swim=clamp(f.velocity.length()/Math.max(.01,f.speed),0,1),phase=t*(4.1+swim*3.8)+f.phase;
-    f.tailPivot.rotation.y=Math.sin(phase)*(.12+swim*.34);f.tailPivot.rotation.x=Math.sin(phase*.52)*.08;
-    f.bodyRig.rotation.z=Math.sin(phase*.5)*.025*swim;f.bodyRig.position.y=Math.sin(phase*.72)*.025*swim;
-    f.pectorals.forEach((fin,j)=>{fin.rotation.x=Math.sin(phase*1.7+j*Math.PI)*(.12+swim*.22);fin.rotation.y=Math.cos(phase*1.4+j)*.12;});
+    const swim=clamp(f.velocity.length()/Math.max(.01,f.speed),0,1),phase=t*(2.15+swim*2.0)+f.phase;
+    f.tailPivot.rotation.y=Math.sin(phase)*(.2+swim*.48);f.tailPivot.rotation.x=Math.sin(phase*.52)*.055;
+    f.bodyRig.rotation.z=Math.sin(phase*.5)*.045*swim;f.bodyRig.position.y=Math.sin(phase*.72)*.045*swim;
+    f.pectorals.forEach((fin,j)=>{fin.rotation.x=Math.sin(phase*1.7+j*Math.PI)*(.16+swim*.32);fin.rotation.y=Math.cos(phase*1.4+j)*.12;});
     // Soft foliage contact: nearby fish push lower and upper joints with spring forces.
     plants.forEach(plant=>{const dx=p.x-plant.x,dz=p.z-plant.z,dist=Math.hypot(dx,dz);if(dist<.8&&p.y<plant.height+1.1){const push=clamp((.8-dist)/.8,0,1)*(dx>=0?1:-1);plant.joints.forEach((joint,k)=>{const falloff=1-k*.11;joint.velocity+=push*falloff*dt*2.8;});}});
    });
    // Damped spring return and traveling sway create delayed, organic plant motion.
-   plants.forEach(plant=>plant.joints.forEach((joint,k)=>{const current=Math.sin(t*.72+plant.seed+k*.55)*.035;const acceleration=-joint.angle*5.2-joint.velocity*2.4+current;joint.velocity+=acceleration*dt;joint.angle+=joint.velocity*dt;joint.angle=clamp(joint.angle,-.48,.48);joint.pivot.rotation.z=joint.angle;joint.pivot.rotation.x=Math.sin(t*.55+joint.seed+k*.7)*.025;}));
+   plants.forEach(plant=>plant.joints.forEach((joint,k)=>{const current=Math.sin(t*.48+plant.seed*.37+k*.42)*.075;const acceleration=-joint.angle*3.8-joint.velocity*1.9+current;joint.velocity+=acceleration*dt;joint.angle+=joint.velocity*dt;joint.angle=clamp(joint.angle,-.62,.62);joint.pivot.rotation.z=joint.angle;joint.pivot.rotation.x=Math.sin(t*.55+joint.seed+k*.7)*.025;}));
    controls.update();renderer.render(scene,camera);
   };tick();
   api.current={reset:()=>{camera.position.set(7,5.3,9);controls.target.set(0,1.7,0);controls.update();}};
