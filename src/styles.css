@@ -9,4 +9,47 @@
 
 .tank-glass{background:#064c78!important;overflow:hidden;isolation:isolate}.tank-glass:before{background:url('/assets/aquarium-bg.svg') center/100% 100% no-repeat!important;opacity:1!important;z-index:0!important}.tank-glass:after{z-index:4!important;pointer-events:none}.tank-glass>.waterline,.tank-glass>.sunbeams,.tank-glass>.tank-plants,.tank-glass>.tank-ruins,.tank-glass>.tank-floor{display:none!important}.tank-glass>.fish-position{z-index:2}.fish-sprite.has-species-sprite{width:clamp(64px,9vw,128px)!important;height:clamp(48px,7vw,96px)!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:0!important;filter:drop-shadow(0 3px 2px rgba(0,12,22,.42))}.species-sprite-image{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}.fish-sprite.reverse .species-sprite-image{transform:scaleX(-1)}
 
-.zone-picker{display:flex;align-items:center;gap:12px;margin:12px 0;color:#9fc7d4;font-size:11px}.zone-picker select{background:#08263a;color:#e4f8ff;border:1px solid #34758c;padding:8px 12px;font:inherit;min-width:160px}.decoration-options{display:grid;gap:8px;max-height:48vh;overflow:auto}.tank-decoration{position:absolute;z-index:1;bottom:8%;pointer-events:none;opacity:.85}.deco-plants{left:8%;width:1
+.zone-picker{display:flex;align-items:center;gap:12px;margin:12px 0;color:#9fc7d4;font-size:11px}.zone-picker select{background:#08263a;color:#e4f8ff;border:1px solid #34758c;padding:8px 12px;font:inherit;min-width:160px}.decoration-options{display:grid;gap:8px;max-height:48vh;overflow:auto}.tank-decoration{position:absolute;z-index:1;bottom:8%;pointer-events:none;opacity:.85}.deco-plants{left:8%;width:16%;height:34%;background:repeating-linear-gradient(78deg,transparent 0 13px,#45b76e 14px 18px,transparent 19px 27px);filter:drop-shadow(0 0 5px #29a86a)}.deco-rocks{right:8%;bottom:8%;width:22%;height:13%;background:radial-gradient(ellipse at 25% 80%,#6f8585 0 22%,transparent 23%),radial-gradient(ellipse at 60% 80%,#82908a 0 28%,transparent 29%),radial-gradient(ellipse at 85% 85%,#526a70 0 20%,transparent 21%)}.deco-coral{right:24%;width:10%;height:30%;background:repeating-linear-gradient(90deg,transparent 0 13px,#d66e58 14px 20px,transparent 21px 29px);clip-path:polygon(40% 100%,40% 35%,15% 15%,0 20%,20% 48%,20% 100%,60% 100%,60% 40%,90% 5%,100% 15%,70% 55%,75% 100%)}.deco-castle{right:16%;width:18%;height:30%;border:8px solid #84978f;border-bottom:0;clip-path:polygon(0 25%,20% 25%,20% 0,80% 0,80% 25%,100% 25%,100% 100%,0 100%)}.deco-bubbles{left:48%;width:24%;height:58%;background:radial-gradient(circle at 20% 80%,transparent 0 5px,#b8f6ff 6px 7px,transparent 8px),radial-gradient(circle at 60% 50%,transparent 0 7px,#b8f6ff 8px 9px,transparent 10px),radial-gradient(circle at 35% 20%,transparent 0 4px,#b8f6ff 5px 6px,transparent 7px)}
+@media(max-width:850px){.zone-picker{align-items:flex-start;flex-direction:column}.zone-picker select{width:100%}.fish-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-shell{padding:10px}.game-layout{grid-template-columns:1fr}.sidebar{min-height:auto;position:sticky;top:0;z-index:20;padding:8px}.sidebar .player-mini,.side-bottom{display:none}.sidebar nav{display:flex;overflow-x:auto}.nav-item{min-width:max-content;height:40px}.section-heading{align-items:flex-start;gap:12px;flex-direction:column}.heading-actions{width:100%;flex-wrap:wrap}.feature-panel{grid-template-columns:1fr}.feature-art{height:200px}.tank-glass{height:400px}}
+
+.like-button{display:inline-flex;align-items:center;gap:7px;border:1px solid #315d75;background:#09273a;color:#9ec8d6;padding:7px 10px;font-size:10px}.like-button:disabled{opacity:.55;cursor:not-allowed}.like-button.liked{color:#ff8296;border-color:#a64e65;background:#351d2b}
+
+.profile-avatar{overflow:hidden;display:grid;place-items:center}.profile-avatar img{width:100%;height:100%;object-fit:cover}.profile-panel textarea{width:100%;min-height:90px;background:#08263a;color:#e4f8ff;border:1px solid #34758c;padding:10px;font:inherit}
+
+/* Real-time low-poly fish renderer */
+.fish-sprite.has-species-sprite{background:transparent!important;overflow:visible!important;filter:drop-shadow(0 5px 5px rgba(0,12,22,.35))!important}
+.fish3d-view{width:100%;height:100%;min-width:1px;min-height:1px;position:relative;pointer-events:none}
+.fish3d-view canvas{display:block;width:100%;height:100%;outline:0}
+.fish-card-art .fish-sprite{width:100%!important;height:100%!important;min-height:105px}
+.tank-glass .fish-position .fish-sprite{width:clamp(78px,11vw,150px)!important;height:clamp(58px,9vw,115px)!important}
+
+/* Collector-grade 3D aquarium presentation */
+.aquarium3d-shell{position:relative;width:100%;height:clamp(410px,54vw,650px);overflow:hidden;border:1px solid #3c8ca5;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#17617b,#061d31 72%);box-shadow:inset 0 0 0 5px rgba(155,228,241,.09),0 14px 35px rgba(0,0,0,.3)}
+.aquarium3d-viewport{position:absolute;inset:0;touch-action:pan-y}
+.aquarium3d-viewport canvas{display:block;width:100%;height:100%}
+.aquarium3d-hud{position:absolute;left:14px;right:14px;bottom:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;background:rgba(3,19,32,.78);border:1px solid rgba(133,221,237,.28);backdrop-filter:blur(9px);color:#d9f6ff}
+.aquarium3d-hud>span{font-size:9px;letter-spacing:1.4px;font-weight:900;color:#a9eaf4}
+.aquarium3d-hud>span i{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#65e0a2;box-shadow:0 0 10px #65e0a2}
+.aquarium3d-hud small{font-size:10px;color:#8db8c9;margin-right:auto}
+.aquarium3d-hud button{border:1px solid #477d91;background:#0c3449;color:#c7eff8;padding:7px 10px;font-size:10px}
+.collection-balance{margin:2px 0 10px;color:#91b9c9;font-size:11px}.collection-balance b{color:#f1ca78}.collection-balance span{padding:0 6px;color:#416c80}
+.modal-fish-row{min-height:68px;border-radius:4px;transition:background .15s,border-color .15s}.modal-fish-row:hover{background:#0b2b40;border-color:#4c879c}
+.modal-fish-row .fish-sprite{flex:0 0 82px;width:82px!important;height:58px!important;min-height:58px!important;overflow:visible!important}
+.modal-fish-row .fish3d-view{width:82px;height:58px}
+.modal-fish-row .primary-button{min-width:90px}
+.fish-card-art .fish-sprite{width:100%!important;height:100%!important;min-height:112px!important}
+.fish-card-art .fish3d-view{min-height:112px}
+.selected-fish-preview .fish-sprite{width:100%!important;height:100%!important}
+.selected-fish-preview .fish3d-view{min-height:65px}
+.fish-sprite.has-species-sprite{filter:none!important}
+.fish3d-view canvas{pointer-events:none}
+@media(max-width:700px){.aquarium3d-shell{height:430px;border-width:1px}.aquarium3d-hud{left:8px;right:8px;bottom:8px;gap:7px;padding:8px}.aquarium3d-hud small{width:100%;order:3}.aquarium3d-hud button{margin-left:auto}.modal-fish-row{gap:7px;padding:6px}.modal-fish-row .fish-sprite{flex-basis:70px;width:70px!important}.modal-fish-row .fish3d-view{width:70px}.modal-fish-row>div{min-width:0}.modal-fish-row b{font-size:11px}}
+
+/* Guest identity and portable local save */
+.recovery-tools{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid #285064}
+.recovery-tools p{margin:0;color:#8eafbd;font-size:11px;line-height:1.55}
+.backup-import{display:grid;gap:7px;color:#a9d7e2;font-size:11px}
+.backup-import input{max-width:100%;color:#9ec8d5;font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #8bd6df;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
