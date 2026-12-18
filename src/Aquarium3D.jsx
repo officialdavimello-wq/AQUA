@@ -29,6 +29,22 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
   const rockMat=[0x647d7d,0x7c8980,0x536d70,0x8a8978].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
   const rockSpecs=[[-4.35,.38,-2.25,.9],[-3.45,.28,-2.5,.62],[4.25,.38,2.15,.95],[3.55,.26,2.45,.62],[-.7,.25,2.8,.52],[1.2,.22,-2.8,.46]];
   rockSpecs.forEach(([x,y,z,s],i)=>{const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),rockMat[i%rockMat.length]);mesh.position.set(x,y,z);mesh.scale.set(1.25,.78,1.05);mesh.rotation.set(i*.31,i*.77,i*.19);mesh.castShadow=true;mesh.receiveShadow=true;tank.add(mesh);obstacles.push({center:v(x,y,z),radius:s*1.08});});
+  // Purchased decorations are instantiated as real 3D objects on the tank substrate.
+  const decoGroup=new THREE.Group();tank.add(decoGroup);
+  const decoRockMat=new THREE.MeshStandardMaterial({color:0x657b78,roughness:1,flatShading:true});
+  const coralMat=new THREE.MeshStandardMaterial({color:0xe87568,roughness:.78,flatShading:true});
+  const ruinMat=new THREE.MeshStandardMaterial({color:0x9a9b86,roughness:1,flatShading:true});
+  const makeCoral=(x,z,s=1)=>{
+   const g=new THREE.Group();g.position.set(x,.02,z);decoGroup.add(g);
+   const branch=(a,b,r)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.65,r,b,6),coralMat);m.position.y=a+b/2;m.rotation.z=(Math.random()-.5)*.55;m.castShadow=true;g.add(m);};
+   branch(0,.72*s,.095*s);branch(.35*s,.48*s,.075*s);branch(.42*s,.42*s,.07*s);branch(.2*s,.5*s,.065*s);
+   const base=new THREE.Mesh(new THREE.IcosahedronGeometry(.25*s,1),coralMat);base.position.y=.12*s;base.scale.set(1,.65,1);g.add(base);
+  };
+  if(decorations.includes('coral')){makeCoral(-2.2,-2.45,1);makeCoral(2.7,2.45,.82);makeCoral(.9,-2.55,.7);}
+  if(decorations.includes('rocks')){for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.24+(i%3)*.09,1),decoRockMat);m.position.set(-2.9+i*.85,.17,-2.65+(i%2)*.35);m.scale.set(1.25,.75,1);m.rotation.set(i*.2,i*.7,i*.3);m.castShadow=true;decoGroup.add(m);}}
+  if(decorations.includes('castle')){const g=new THREE.Group();g.position.set(2.15,.02,-2.35);decoGroup.add(g);const base=new THREE.Mesh(new THREE.BoxGeometry(1.35,.72,.85),ruinMat);base.position.y=.36;base.castShadow=true;g.add(base);for(const x of [-.48,.48]){const tower=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,1.15,6),ruinMat);tower.position.set(x,.72,0);tower.castShadow=true;g.add(tower);const cap=new THREE.Mesh(new THREE.ConeGeometry(.28,.35,6),ruinMat);cap.position.set(x,1.46,0);g.add(cap);}const arch=new THREE.Mesh(new THREE.TorusGeometry(.23,.075,6,12,Math.PI),ruinMat);arch.position.set(0,.55,.44);arch.rotation.z=Math.PI;g.add(arch);}
+  if(decorations.includes('bubbles')){const bubbleMat=new THREE.MeshPhysicalMaterial({color:0x9cecff,transparent:true,opacity:.48,roughness:.08,metalness:.05});for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07+(i%3)*.025,10,8),bubbleMat);b.position.set(1.8+Math.sin(i*1.8)*.28,.35+i*.48,1.8+Math.cos(i*1.4)*.18);decoGroup.add(b);}}
+  if(decorations.includes('plants')){for(let i=0;i<5;i++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,1.25+(i%3)*.2,5),new THREE.MeshStandardMaterial({color:0x48a96b,roughness:1}));stem.position.set(-1.8+i*.35,.68,2.65);stem.rotation.z=(i-2)*.13;stem.castShadow=true;decoGroup.add(stem);}}
   // Individual articulated leaves, linked by damped spring joints.
   const plants=[];const stemMat=new THREE.MeshStandardMaterial({color:'#347d55',roughness:1,flatShading:true});
   const leafMats=[0x43a96b,0x67bd75,0x2f875c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true,side:THREE.DoubleSide}));
