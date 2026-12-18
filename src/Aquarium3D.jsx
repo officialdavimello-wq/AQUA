@@ -104,36 +104,102 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};observer=new ResizeObserver(resize);observer.observe(el);resize();
   const clock=new THREE.Clock(),desired=v(0,0,0),avoid=v(0,0,0),forward=v(0,0,0);
   const tick=()=>{if(disposed)return;raf=requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+   // Cada peixe tem um estado de navegação próprio: destinos, pausas, velocidade e ruído não são compartilhados.
    fishActors.forEach((f,i)=>{
     const p=f.position;
-    if(!f.target||t>f.targetAt||p.distanceTo(f.target)<.48){
-     const roll=Math.random();
-     if(roll<.16&&plants.length){const plant=plants[Math.floor(Math.random()*plants.length)];f.target=v(plant.x+(Math.random()-.5)*.55,.55+Math.random()*.65,plant.z+(Math.random()-.5)*.55);f.interest='forage';}
-     else if(roll<.28&&fishActors.length>1){const friend=fishActors[(i+1+Math.floor(Math.random()*(fishActors.length-1)))%fishActors.length];f.target=friend.position.clone().add(v((Math.random()-.5)*1.4,(Math.random()-.5)*.5,(Math.random()-.5)*1.4));f.interest='social';}
-     else {f.target=v((Math.random()*2-1)*4.45,.65+Math.random()*3.65,(Math.random()*2-1)*2.55);f.interest='wander';}
-     f.target.x=clamp(f.target.x,-4.55,4.55);f.target.z=clamp(f.target.z,-2.55,2.55);f.targetAt=t+4.2+Math.random()*3.2;
-     if(i%9===4&&Math.random()<.28)f.restUntil=t+1.4;
+    if(!f.target||t>f.targetAt||p.distanceTo(f.target)<.32){
+     const angle=Math.random()*Math.PI*2, radius=.65+Math.random()*3.5;
+     f.target=v(
+      clamp(p.x+Math.cos(angle)*radius+(Math.random()-.5)*1.1,-4.8,4.8),
+      clamp(p.y+(Math.random()-.5)*2.1,.58,4.75),
+      clamp(p.z+Math.sin(angle)*radius+(Math.random()-.5)*1.1,-2.75,2.75)
+     );
+     f.interest='explore';
+     f.targetAt=t+5+Math.random()*10;
+     f.speed=.48+Math.random()*.78;
+     f.cruiseNoise=(Math.random()-.5)*.28;
+     f.pauseUntil=Math.random()<.13?t+.7+Math.random()*2.1:0;
+     f.turnSeed=Math.random()*Math.PI*2;
     }
-    desired.copy(f.target).sub(p);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.speed);
+    // Curva suave e independente: o peixe não persegue pontos fixos do cenário.
+    const toTarget=desired.copy(f.target).sub(p);
+    const distance=toTarget.length();
+    if(distance>.001)toTarget.multiplyScalar(1/ distance);
+    const wander=v(
+      Math.sin(t*.37+f.turnSeed)*.19+Math.sin(t*.91+f.phase)*.07,
+      Math.sin(t*.29+f.turnSeed*1.7)*.11,
+      Math.cos(t*.41+f.turnSeed)*.19+Math.cos(t*.83+f.phase)*.07
+    );
+    desired.copy(toTarget).add(wander);
+    if(distance<.9)desired.multiplyScalar(.35+distance*.72);
+    if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.speed);
     avoid.set(0,0,0);
-    // Predictive solid-rock avoidance plus penetration correction.
-    obstacles.forEach(o=>{const delta=p.clone().sub(o.center);const d=delta.length(),safe=o.radius+f.radius+.2;if(d<safe+1.05&&d>.001){const strength=clamp((safe+1.05-d)/1.05,0,1);avoid.addScaledVector(delta.normalize(),strength*2.7);if(d<safe){p.addScaledVector(delta.normalize(),(safe-d)*.72);const inward=f.velocity.dot(delta.clone().normalize());if(inward<0)f.velocity.addScaledVector(delta.clone().normalize(),-inward*1.35);}}});
-    // Separation and gentle schooling alignment.
-    fishActors.forEach((other,j)=>{if(i===j)return;const delta=p.clone().sub(other.position),d=delta.length(),safe=f.radius+other.radius+.2;if(d>0&&d<1.05){avoid.addScaledVector(delta.normalize(),(1.05-d)*1.55);if(d<safe)p.addScaledVector(delta.normalize(),(safe-d)*.42);}});
-    // Solid glass bounds and substrate collision.
-    const margin=f.radius+.12;const bound=(value,limit,axis)=>{if(value>limit-margin)avoid[axis]-=(value-(limit-margin))*3.2;if(value< -limit+margin)avoid[axis]+=(-limit+margin-value)*3.2;};
-    bound(p.x,5.75,'x');bound(p.z,3.25,'z');if(p.y<.43)avoid.y+=(.43-p.y)*5;if(p.y>5.02)avoid.y-=(p.y-5.02)*5;
-    desired.add(avoid);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.restUntil>t?0:(f.algaeRest?f.speed*.38:f.speed));
-    const response=1-Math.exp(-1.75*dt);f.velocity.lerp(desired,response);p.addScaledVector(f.velocity,dt);
-    p.x=clamp(p.x,-5.62,5.62);p.z=clamp(p.z,-3.12,3.12);p.y=clamp(p.y,.38,5.05);f.group.position.copy(p);
-    forward.copy(f.velocity);if(forward.lengthSq()>.0005){forward.normalize();const yaw=Math.atan2(-forward.z,forward.x);f.group.rotation.y=THREE.MathUtils.damp(f.group.rotation.y,yaw,4.5,dt);const bank=clamp(-f.velocity.x*.16,-.32,.32);f.group.rotation.z=THREE.MathUtils.damp(f.group.rotation.z,bank,3.2,dt);}
-    const swim=clamp(f.velocity.length()/Math.max(.01,f.speed),0,1),phase=t*(2.15+swim*2.0)+f.phase;
-    f.tailPivot.rotation.y=Math.sin(phase)*(.2+swim*.48);f.tailPivot.rotation.x=Math.sin(phase*.52)*.055;
-    f.bodyRig.rotation.z=Math.sin(phase*.5)*.045*swim;f.bodyRig.position.y=Math.sin(phase*.72)*.045*swim;
-    f.pectorals.forEach((fin,j)=>{fin.rotation.x=Math.sin(phase*1.7+j*Math.PI)*(.16+swim*.32);fin.rotation.y=Math.cos(phase*1.4+j)*.12;});
-    // Soft foliage contact: nearby fish push lower and upper joints with spring forces.
-    plants.forEach(plant=>{const dx=p.x-plant.x,dz=p.z-plant.z,dist=Math.hypot(dx,dz);if(dist<.8&&p.y<plant.height+1.1){const push=clamp((.8-dist)/.8,0,1)*(dx>=0?1:-1);plant.joints.forEach((joint,k)=>{const falloff=1-k*.11;joint.velocity+=push*falloff*dt*2.8;});}});
-   });
+    // Evita rochas com antecipação, não apenas depois de atravessá-las.
+    obstacles.forEach(o=>{
+     const delta=p.clone().sub(o.center),d=delta.length(),safe=o.radius+f.radius+.24;
+     if(d<safe+1.25&&d>.001){
+      const away=delta.normalize(),strength=clamp((safe+1.25-d)/1.25,0,1);
+      avoid.addScaledVector(away,strength*3.8);
+      if(d<safe){p.addScaledVector(away,(safe-d)*.82);const inward=f.velocity.dot(away);if(inward<0)f.velocity.addScaledVector(away,-inward*1.5);}
+     }
+    });
+    // Separação individual forte e preditiva. Não existe alinhamento de cardume.
+    fishActors.forEach((other,j)=>{
+     if(i===j)return;
+     const delta=p.clone().sub(other.position),d=delta.length();
+     const minGap=f.radius+other.radius+.32;
+     if(d>.001&&d<1.35){
+      const away=delta.multiplyScalar(1/d);
+      const urgency=clamp((1.35-d)/1.35,0,1);
+      avoid.addScaledVector(away,urgency*4.6);
+      const relative=f.velocity.clone().sub(other.velocity);
+      const closing=relative.dot(away);
+      if(closing<0)avoid.addScaledVector(away,Math.min(2.4,-closing)*urgency);
+      if(d<minGap)p.addScaledVector(away,(minGap-d)*.78);
+     }
+    });
+    // Paredes e fundo: cada peixe escolhe outra direção ao se aproximar dos limites.
+    const margin=f.radius+.18;
+    if(p.x>5.65-margin)avoid.x-=(p.x-(5.65-margin))*4.5;
+    if(p.x< -5.65+margin)avoid.x+=(-5.65+margin-p.x)*4.5;
+    if(p.z>3.15-margin)avoid.z-=(p.z-(3.15-margin))*4.5;
+    if(p.z< -3.15+margin)avoid.z+=(-3.15+margin-p.z)*4.5;
+    if(p.y<.42)avoid.y+=(.42-p.y)*6;
+    if(p.y>5.02)avoid.y-=(p.y-5.02)*6;
+    desired.add(avoid);
+    const paused=f.pauseUntil>t;
+    if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(paused?0:f.speed);
+    const response=1-Math.exp(-(.85+f.speed*.38)*dt);
+    f.velocity.lerp(desired,response);
+    // Microvariações de velocidade impedem trajetórias sincronizadas.
+    f.velocity.multiplyScalar(1+Math.sin(t*.7+f.phase)*.012);
+    p.addScaledVector(f.velocity,dt);
+    p.x=clamp(p.x,-5.62,5.62);p.z=clamp(p.z,-3.12,3.12);p.y=clamp(p.y,.38,5.05);
+    f.group.position.copy(p);
+    forward.copy(f.velocity);
+    if(forward.lengthSq()>.0005){
+     forward.normalize();
+     const yaw=Math.atan2(-forward.z,forward.x);
+     f.group.rotation.y=THREE.MathUtils.damp(f.group.rotation.y,yaw,2.8,dt);
+     const bank=clamp(-f.velocity.x*.12,-.25,.25);
+     f.group.rotation.z=THREE.MathUtils.damp(f.group.rotation.z,bank,2.1,dt);
+    }
+    const swim=clamp(f.velocity.length()/Math.max(.01,f.speed),0,1);
+    const phase=t*(1.5+swim*2.1)+f.phase;
+    f.tailPivot.rotation.y=Math.sin(phase)*(.12+swim*.55);
+    f.tailPivot.rotation.x=Math.sin(phase*.47)*.065;
+    f.bodyRig.rotation.z=Math.sin(phase*.43)*.035*swim;
+    f.bodyRig.position.y=Math.sin(phase*.61)*.035*swim;
+    f.pectorals.forEach((fin,j)=>{fin.rotation.x=Math.sin(phase*1.45+j*Math.PI)*(.12+swim*.36);fin.rotation.y=Math.cos(phase*1.13+j*.8)*.14;});
+    // Plantas respondem ao contato, mas não atraem os peixes.
+    plants.forEach(plant=>{
+     const dx=p.x-plant.x,dz=p.z-plant.z,dist=Math.hypot(dx,dz);
+     if(dist<.65&&p.y<plant.height+1){
+      const push=clamp((.65-dist)/.65,0,1)*(dx>=0?1:-1);
+      plant.joints.forEach((joint,k)=>{joint.velocity+=push*(1-k*.11)*dt*2.1;});
+     }
+    });
+   }););
    // Damped spring return and traveling sway create delayed, organic plant motion.
    plants.forEach(plant=>plant.joints.forEach((joint,k)=>{const current=Math.sin(t*.48+plant.seed*.37+k*.42)*.075;const acceleration=-joint.angle*3.8-joint.velocity*1.9+current;joint.velocity+=acceleration*dt;joint.angle+=joint.velocity*dt;joint.angle=clamp(joint.angle,-.62,.62);joint.pivot.rotation.z=joint.angle;joint.pivot.rotation.x=Math.sin(t*.55+joint.seed+k*.7)*.025;}));
    controls.update();renderer.render(scene,camera);
