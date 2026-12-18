@@ -55,3 +55,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.auth-tabs button{border:1px solid #285064;background:#082d40;color:#9fc4d1;border-radius:8px;padding:11px;font:inherit;font-weight:700}.auth-tabs button.active{background:#14536a;border-color:#62c7d7;color:#e8fbff}
+
+.community-aquarium{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px;background:linear-gradient(135deg,#0a3145,#071e30);border:1px solid #34758c;border-radius:5px}
+.community-aquarium>div:first-child{display:flex;align-items:center;gap:8px;color:#a9eaf4}
+.community-aquarium>div:first-child b{font-size:12px}
+.community-aquarium>span{margin-left:auto;color:#edc574;font-size:10px}
+.community-fish-list{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.community-fish-list span{padding:5px 8px;background:#0c4054;border:1px solid #28677d;color:#b8dce7;font-size:10px;border-radius:3px}
