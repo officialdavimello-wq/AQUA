@@ -10,7 +10,7 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
  const host=useRef(null),api=useRef(null);
  useEffect(()=>{
   const el=host.current;if(!el)return;let renderer,raf,observer,disposed=false;
-  const scene=new THREE.Scene();scene.background=new THREE.Color('#06314b');scene.fog=new THREE.Fog('#06314b',10,24);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#06314b');scene.fog=new THREE.FogExp2('#15506a',0.012);
   const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,5.3,9);
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{return;}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;el.appendChild(renderer.domElement);
@@ -47,6 +47,12 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
    plants.push({root,joints,x,z,height,seed});
   };
   [[-5.1,-2.65,1.65,1],[-4.9,2.5,1.35,2],[5.1,2.55,1.8,3],[4.9,-2.6,1.5,4],[-2.7,-2.9,1.25,5],[2.5,2.9,1.35,6]].forEach(a=>addPlant(...a));
+  // A sheltered, dense algae bed in the back-left corner; the traíra uses it as a resting habitat.
+  const algaeBed={x:-4.45,z:2.35,center:v(-4.45,.72,2.35)};
+  for(let i=0;i<13;i++){
+   const a=i*2.399,r=.18+(i%4)*.17;
+   addPlant(algaeBed.x+Math.cos(a)*r,algaeBed.z+Math.sin(a)*r,1.55+(i%4)*.22,20+i);
+  }
   // Small low-poly substrate pebbles add scale and depth.
   const pebbleMat=new THREE.MeshStandardMaterial({color:'#c4a77b',roughness:1,flatShading:true});
   for(let i=0;i<30;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.07+(i%4)*.025,0),pebbleMat);m.position.set(Math.sin(i*8.3)*5.35,.015,Math.cos(i*3.7)*3.05);m.scale.y=.55;m.rotation.set(i,i*.7,0);tank.add(m);}
@@ -96,7 +102,7 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
     // Solid glass bounds and substrate collision.
     const margin=f.radius+.12;const bound=(value,limit,axis)=>{if(value>limit-margin)avoid[axis]-=(value-(limit-margin))*3.2;if(value< -limit+margin)avoid[axis]+=(-limit+margin-value)*3.2;};
     bound(p.x,5.75,'x');bound(p.z,3.25,'z');if(p.y<.43)avoid.y+=(.43-p.y)*5;if(p.y>5.02)avoid.y-=(p.y-5.02)*5;
-    desired.add(avoid);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.restUntil>t?0:f.speed);
+    desired.add(avoid);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.restUntil>t?0:(f.algaeRest?f.speed*.38:f.speed));
     const response=1-Math.exp(-2.3*dt);f.velocity.lerp(desired,response);p.addScaledVector(f.velocity,dt);
     p.x=clamp(p.x,-5.62,5.62);p.z=clamp(p.z,-3.12,3.12);p.y=clamp(p.y,.38,5.05);
     forward.copy(f.velocity);if(forward.lengthSq()>.0005){forward.normalize();const yaw=Math.atan2(-forward.z,forward.x);f.group.rotation.y=THREE.MathUtils.damp(f.group.rotation.y,yaw,4.5,dt);const bank=clamp(-f.velocity.x*.16,-.32,.32);f.group.rotation.z=THREE.MathUtils.damp(f.group.rotation.z,bank,3.2,dt);}
