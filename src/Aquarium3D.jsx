@@ -82,7 +82,7 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
    const angle=index*2.399,rad=1.15+(index%4)*.62;
    const start=v(Math.cos(angle)*rad,1.05+(index%5)*.58,Math.sin(angle)*rad);
    group.position.copy(start);
-   fishActors.push({group,bodyRig,tailPivot,pectorals,index,id,phase:index*1.71,radius:.31*scale,position:start.clone(),velocity:v(0,0,0),target:null,targetAt:0,speed:1.05+(index%5)*.16,turn:0,restUntil:0,seed:index});
+   fishActors.push({group,bodyRig,tailPivot,pectorals,index,id,phase:index*1.71,radius:.31*scale,position:start.clone(),velocity:v(0,0,0),target:null,targetAt:0,speed:1.05+(index%5)*.16,turn:0,restUntil:0,seed:index,interest:'wander'});
   };
   fish.slice(0,22).forEach(makeFish);
   const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};observer=new ResizeObserver(resize);observer.observe(el);resize();
@@ -91,8 +91,11 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
    fishActors.forEach((f,i)=>{
     const p=f.position;
     if(!f.target||t>f.targetAt||p.distanceTo(f.target)<.48){
-     const a=t*.17+f.phase;f.target=v(Math.sin(a)*4.25+Math.sin(t*.071+f.phase*2)*.35,.85+(Math.sin(t*.23+f.phase)+1)*1.55,Math.cos(t*.13+f.phase)*2.35);
-     f.target.x=clamp(f.target.x,-4.55,4.55);f.target.z=clamp(f.target.z,-2.55,2.55);f.targetAt=t+7.5+(i%6)*1.6;
+     const roll=Math.random();
+     if(roll<.16&&plants.length){const plant=plants[Math.floor(Math.random()*plants.length)];f.target=v(plant.x+(Math.random()-.5)*.55,.55+Math.random()*.65,plant.z+(Math.random()-.5)*.55);f.interest='forage';}
+     else if(roll<.28&&fishActors.length>1){const friend=fishActors[(i+1+Math.floor(Math.random()*(fishActors.length-1)))%fishActors.length];f.target=friend.position.clone().add(v((Math.random()-.5)*1.4,(Math.random()-.5)*.5,(Math.random()-.5)*1.4));f.interest='social';}
+     else {f.target=v((Math.random()*2-1)*4.45,.65+Math.random()*3.65,(Math.random()*2-1)*2.55);f.interest='wander';}
+     f.target.x=clamp(f.target.x,-4.55,4.55);f.target.z=clamp(f.target.z,-2.55,2.55);f.targetAt=t+4.2+Math.random()*3.2;
      if(i%9===4&&Math.random()<.28)f.restUntil=t+1.4;
     }
     desired.copy(f.target).sub(p);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.speed);
@@ -106,7 +109,7 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
     bound(p.x,5.75,'x');bound(p.z,3.25,'z');if(p.y<.43)avoid.y+=(.43-p.y)*5;if(p.y>5.02)avoid.y-=(p.y-5.02)*5;
     desired.add(avoid);if(desired.lengthSq()>.0001)desired.normalize().multiplyScalar(f.restUntil>t?0:(f.algaeRest?f.speed*.38:f.speed));
     const response=1-Math.exp(-1.75*dt);f.velocity.lerp(desired,response);p.addScaledVector(f.velocity,dt);
-    p.x=clamp(p.x,-5.62,5.62);p.z=clamp(p.z,-3.12,3.12);p.y=clamp(p.y,.38,5.05);
+    p.x=clamp(p.x,-5.62,5.62);p.z=clamp(p.z,-3.12,3.12);p.y=clamp(p.y,.38,5.05);f.group.position.copy(p);
     forward.copy(f.velocity);if(forward.lengthSq()>.0005){forward.normalize();const yaw=Math.atan2(-forward.z,forward.x);f.group.rotation.y=THREE.MathUtils.damp(f.group.rotation.y,yaw,4.5,dt);const bank=clamp(-f.velocity.x*.16,-.32,.32);f.group.rotation.z=THREE.MathUtils.damp(f.group.rotation.z,bank,3.2,dt);}
     const swim=clamp(f.velocity.length()/Math.max(.01,f.speed),0,1),phase=t*(2.15+swim*2.0)+f.phase;
     f.tailPivot.rotation.y=Math.sin(phase)*(.2+swim*.48);f.tailPivot.rotation.x=Math.sin(phase*.52)*.055;
