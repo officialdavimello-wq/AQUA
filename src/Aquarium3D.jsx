@@ -199,7 +199,7 @@ export default function Aquarium3D({fish=[],decorations=[],onSelect}){
       plant.joints.forEach((joint,k)=>{joint.velocity+=push*(1-k*.11)*dt*2.1;});
      }
     });
-   }););
+   });
    // Damped spring return and traveling sway create delayed, organic plant motion.
    plants.forEach(plant=>plant.joints.forEach((joint,k)=>{const current=Math.sin(t*.48+plant.seed*.37+k*.42)*.075;const acceleration=-joint.angle*3.8-joint.velocity*1.9+current;joint.velocity+=acceleration*dt;joint.angle+=joint.velocity*dt;joint.angle=clamp(joint.angle,-.62,.62);joint.pivot.rotation.z=joint.angle;joint.pivot.rotation.x=Math.sin(t*.55+joint.seed+k*.7)*.025;}));
    controls.update();renderer.render(scene,camera);
